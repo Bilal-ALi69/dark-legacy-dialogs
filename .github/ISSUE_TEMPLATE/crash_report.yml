@@ -1,0 +1,39 @@
+name: Crash or program not responding
+description: A program crashes, hangs or misbehaves while the mod is on
+labels: [bug, crash]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If a program misbehaves, you can turn the mod off at once in Windhawk (toggle **Enabled**), and it is back to stock.
+  - type: input
+    id: program
+    attributes:
+      label: Which program?
+      placeholder: "e.g. mmc.exe (Computer Management)"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: event
+    attributes:
+      label: Event Viewer entry (optional)
+      description: Event Viewer → Windows Logs → Application → the "Application Error" (ID 1000) entry. Paste the "Faulting module name" lines.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Mod version and Windows build
+      placeholder: "0.17.6 on Windows 11 build 26100"
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other Windhawk mods enabled
+      description: Other mods can interact. Does it still happen with only this mod enabled?

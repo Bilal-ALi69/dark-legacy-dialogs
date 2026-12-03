@@ -1,0 +1,5 @@
+# Batch files must keep CRLF line endings (cmd.exe mis-parses LF files and
+# Setup.cmd's elevation fails). Stored byte-for-byte, so every download path
+# (git clone, GitHub's "Download ZIP", the release zip) gets CRLF.
+*.cmd -text
+*.bat -text

@@ -1,0 +1,50 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup script parses and passes PSScriptAnalyzer (errors)
+        shell: pwsh
+        run: |
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD\setup-files\setup.ps1", [ref]$null, [ref]$errors) | Out-Null
+          if ($errors) { $errors | ForEach-Object { Write-Error $_.ToString() }; exit 1 }
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force -SkipPublisherCheck
+          $issues = Invoke-ScriptAnalyzer -Path setup-files\setup.ps1 -Severity Error
+          $issues | Format-Table -AutoSize | Out-String | Write-Host
+          if ($issues) { exit 1 }
+
+      - name: Setup.cmd keeps CRLF line endings
+        shell: pwsh
+        run: |
+          $bytes = [IO.File]::ReadAllBytes("$PWD\Setup.cmd")
+          $lf = ($bytes | Where-Object { $_ -eq 10 }).Count
+          $crlf = ([regex]::Matches([Text.Encoding]::ASCII.GetString($bytes), "`r`n")).Count
+          if ($lf -ne $crlf) { Write-Error "Setup.cmd must use CRLF only ($lf LF, $crlf CRLF)"; exit 1 }
+
+      - name: Mod header is complete and matches the changelog
+        shell: pwsh
+        run: |
+          $src = Get-Content setup-files\dark-dialogs.wh.cpp -Raw
+          foreach ($field in 'id', 'name', 'description', 'version', 'author', 'include', 'compilerOptions') {
+            if ($src -notmatch "(?m)^//\s*@$field\s+\S") { Write-Error "Missing @$field"; exit 1 }
+          }
+          foreach ($block in '==WindhawkMod==', '==/WindhawkMod==', '==WindhawkModReadme==', '==WindhawkModSettings==') {
+            if (-not $src.Contains("// $block")) { Write-Error "Missing block $block"; exit 1 }
+          }
+          $version = [regex]::Match($src, '(?m)^//\s*@version\s+(\S+)').Groups[1].Value
+          $top = [regex]::Match((Get-Content CHANGELOG.md -Raw), '(?m)^## \[([^\]]+)\]').Groups[1].Value
+          if ($version -ne $top) { Write-Error "@version $version but CHANGELOG.md starts with $top"; exit 1 }
+          Write-Host "Mod version $version"

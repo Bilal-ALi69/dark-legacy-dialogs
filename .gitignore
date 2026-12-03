@@ -1,0 +1,8 @@
+# Build output and editor files
+*.dll
+*.obj
+*.pdb
+*.log
+*.tmp
+.vs/
+.vscode/

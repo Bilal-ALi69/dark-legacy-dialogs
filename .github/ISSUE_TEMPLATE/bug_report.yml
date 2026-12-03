@@ -1,0 +1,58 @@
+name: Window still looks light / visual glitch
+description: A window, dialog or control that isn't dark, flickers or looks wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! A screenshot of just the affected window (Alt+PrtScn) is the most useful thing you can add. Please check that it shows no personal information.
+  - type: input
+    id: window
+    attributes:
+      label: Which window?
+      placeholder: "e.g. Sound → Recording tab → Properties"
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How do you open it?
+      placeholder: "e.g. Win+R → mmsys.cpl → Recording → double-click a microphone"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What looks wrong? (screenshot)
+      description: Drag and drop the screenshot here.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Mod version
+      description: Windhawk → Dark Legacy Dialogs (shown next to the name)
+      placeholder: "0.17.6"
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: Windows build
+      description: Win+R → winver
+      placeholder: "Windows 11 24H2, build 26100.xxxx"
+    validations:
+      required: true
+  - type: dropdown
+    id: scaling
+    attributes:
+      label: Display scaling
+      options: ["100%", "125%", "150%", "175% or more"]
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: Windows is set to dark mode (Settings → Personalization → Colors → Choose your mode → Dark)
+          required: true
+        - label: The window was opened after the mod was installed/updated (not one that stayed open across an update)
