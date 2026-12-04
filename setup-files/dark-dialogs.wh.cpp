@@ -2,7 +2,7 @@
 // @id              dark-legacy-dialogs
 // @name            Dark Legacy Dialogs
 // @description     Dark mode for the parts of Windows 11 that ignore it: classic dialogs, Control Panel pages, MMC consoles and the old tools. Optional: a Windows 11 redesign of installer windows (NSIS, Inno Setup, MSI, WiX Burn)
-// @version         0.17.6
+// @version         0.17.7
 // @author          Bilal
 // @include         explorer.exe
 // @include         notepad.exe
@@ -12015,7 +12015,8 @@ bool IsInUsersOwnIncludeList(bool* onlyByAll = nullptr) {
 //    win32k at all (Chromium's / Edge's renderers have that lock): the mod's
 //    painting would fail or crash them;
 //  - Chromium / Electron / WebView2 helper processes ("--type=renderer",
-//    gpu-process, utility...): the app's dialogs come from its main process.
+//    gpu-process, utility...): the app's dialogs come from its main process,
+//    apart from Chromium's file-dialog helper (below).
 bool IsNoDialogsProcess() {
     DWORD session = 0;
     if (!ProcessIdToSessionId(GetCurrentProcessId(), &session) || session == 0) {
@@ -12048,7 +12049,15 @@ bool IsNoDialogsProcess() {
         return true;
     }
     const wchar_t* command = GetCommandLineW();
-    return command && wcsstr(command, L" --type=") != nullptr;
+    if (!command || !wcsstr(command, L" --type=")) {
+        return false;
+    }
+    // Except the one helper that shows Windows' dialogs: Chromium browsers
+    // (Chrome, Edge, Brave...) run Open / Save As in an unsandboxed utility
+    // process, with its "Path does not exist" / "Confirm Save As" boxes
+    // (Bilal's screenshot, 0.17.7). The checks above still apply to it.
+    return !(wcsstr(command, L" --type=utility") &&
+             wcsstr(command, L"--utility-sub-type=chrome.mojom.UtilWin"));
 }
 
 // The installer patterns of @include (keep the two in step). With "*" on

@@ -3,6 +3,17 @@
 All notable changes to Dark Legacy Dialogs. Versions follow the `@version`
 line in the mod's header.
 
+## [0.17.7] — 2026-12-05
+
+### Fixed
+- **Chrome, Edge, Brave and other Chromium browsers:** the boxes of their
+  Open / Save As dialogs ("Path does not exist", "Confirm Save As", "File
+  not found"…) stayed light. Chromium shows those dialogs from a separate
+  helper process (`--type=utility --utility-sub-type=chrome.mojom.UtilWin`),
+  and the mod skipped every helper process. That one helper is now included
+  (with "dark dialogs in every program" on, or the browser on the custom
+  inclusion list); renderers, GPU and the other helpers are still skipped.
+
 ## [0.17.6] — 2026-12-04
 
 ### Security

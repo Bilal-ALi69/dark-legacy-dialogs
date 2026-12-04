@@ -113,7 +113,7 @@ powershell -ExecutionPolicy Bypass -File setup-files\setup.ps1 -Action install  
 
 ### Optional: dark dialogs in every program
 
-Say **Yes** when Setup asks (or run it with `-AllPrograms yes`). Windows' own dialogs that *any* program shows — VS Code's "Do you want to save the changes?", WhatsApp's "Confirm Save As", message boxes, Font and Colour pickers, Properties windows — then get the dark look too.
+Say **Yes** when Setup asks (or run it with `-AllPrograms yes`). Windows' own dialogs that *any* program shows — VS Code's "Do you want to save the changes?", WhatsApp's "Confirm Save As", the "Path does not exist" box of Chrome's or Edge's Save As, message boxes, Font and Colour pickers, Properties windows — then get the dark look too.
 
 - The program's own windows keep their look (only their scroll bars and menus follow dark mode).
 - A program that picked its own light or dark look keeps it.

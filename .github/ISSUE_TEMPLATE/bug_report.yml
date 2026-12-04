@@ -32,7 +32,7 @@ body:
     attributes:
       label: Mod version
       description: Windhawk → Dark Legacy Dialogs (shown next to the name)
-      placeholder: "0.17.6"
+      placeholder: "0.17.7"
     validations:
       required: true
   - type: input
