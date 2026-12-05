@@ -105,7 +105,7 @@ powershell -ExecutionPolicy Bypass -File setup-files\setup.ps1 -Action install  
 
 ## 🎨 What gets the dark treatment
 
-- **Standard dialogs** — Run, Properties windows, Open/Save (old and new style), Font, Colour, message boxes, task dialogs and setup wizards.
+- **Standard dialogs** — Run, Properties windows, Open/Save (old and new style), Font, Colour, message boxes, task dialogs, setup wizards and the driver install prompt ("Would you like to install this device software?").
 - **Control Panel** — Region, Date and Time (calendar and analog clock included), Sound, Mouse, Keyboard, Colour Management, Windows Features, System Properties, Programs and Features, Power Options, Ease of Access and the other Control Panel pages shown inside File Explorer.
 - **Classic tools** — Registry Editor, Device Manager, Event Viewer, Task Scheduler, Services and other MMC consoles, Character Map, Volume Mixer, Remote Desktop Connection, System Information, Performance Monitor, ODBC, System Configuration, Disk Cleanup and more.
 - **Every standard control** — buttons, check boxes, radio buttons, text fields, drop-downs and their lists, list boxes, tree and list views, headers, tabs, sliders, progress bars, calendars, date pickers, links, group boxes and tooltips.

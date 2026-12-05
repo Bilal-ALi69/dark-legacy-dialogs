@@ -3,6 +3,16 @@
 All notable changes to Dark Legacy Dialogs. Versions follow the `@version`
 line in the mod's header.
 
+## [0.17.8] — 2026-12-05
+
+### Fixed
+- **Driver install prompt** ("Windows Security — Would you like to install
+  this device software?", and "This driver software came from a publisher
+  your Administrator does not trust"): the box with the device's name and
+  publisher was a white block, its text unreadable. It is a DirectUI page
+  that Windows' driver prompt (pnpui.dll) builds before the dialog exists;
+  it is now darkened like a Control Panel page.
+
 ## [0.17.7] — 2026-12-05
 
 ### Fixed

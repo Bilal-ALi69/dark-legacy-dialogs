@@ -2,7 +2,7 @@
 // @id              dark-legacy-dialogs
 // @name            Dark Legacy Dialogs
 // @description     Dark mode for the parts of Windows 11 that ignore it: classic dialogs, Control Panel pages, MMC consoles and the old tools. Optional: a Windows 11 redesign of installer windows (NSIS, Inno Setup, MSI, WiX Burn)
-// @version         0.17.7
+// @version         0.17.8
 // @author          Bilal
 // @include         explorer.exe
 // @include         notepad.exe
@@ -6252,10 +6252,21 @@ void ToneDownWizardHeader(HWND surface) {
     ReleaseDC(surface, dc);
 }
 
+bool IsDialogDuiPage(HWND host);  // with the Control Panel pages
+
 LRESULT CALLBACK SurfaceSubclassProc(HWND surface, UINT msg, WPARAM wParam, LPARAM lParam,
                                      DWORD_PTR /*refData*/) {
+    // A DirectUI page of the dialog's own (IsDialogDuiPage) loaded its colors
+    // before the dialog existed: it's handled like a Control Panel page,
+    // every theme color flipped and light fills darkened while it paints.
+    bool page = IsDialogDuiPage(surface);
+    bool paint = page && (msg == WM_PAINT || msg == WM_PRINTCLIENT || msg == WM_ERASEBKGND);
     t_darkSurfaceDepth++;
+    t_darkPageDepth += page ? 1 : 0;
+    t_darkPaintDepth += paint ? 1 : 0;
     LRESULT result = DefSubclassProc(surface, msg, wParam, lParam);
+    t_darkPaintDepth -= paint ? 1 : 0;
+    t_darkPageDepth -= page ? 1 : 0;
     t_darkSurfaceDepth--;
     if (msg == WM_PAINT && g_isDark && IsWizardFrame(GetParent(surface))) {
         ToneDownWizardHeader(surface);
@@ -7465,6 +7476,24 @@ bool IsPageHostCandidate(HWND hwnd) {
     HWND parent = GetParent(hwnd);
     return IsClass(parent, L"DUIViewWndClassName") || IsClass(parent, L"XBabyHost") ||
            IsStandaloneDuiHost(parent);
+}
+
+// A DirectUI page that a dialog hosts itself (XBabyHost): the name / publisher
+// box of Windows' driver prompt "Would you like to install this device
+// software?" (pnpui.dll's task dialog, shown by rundll32 for DrvInst; 0.17.8).
+// It is DUser's DirectUI (dui70), not the task dialog's own comctl32 surface,
+// and it read its colors while pnpui built it, before the dialog existed: as
+// a plain dark surface it stayed a white box whose (now light) text didn't
+// show. SurfaceSubclassProc darkens it like a Control Panel page instead.
+// (DUser's function can't be hooked from it: its window procedure is
+// comctl32's subclass dispatcher, so it never becomes a page host proper.)
+bool IsDialogDuiPage(HWND host) {
+    HWND parent = GetParent(host);
+    if (!parent || !IsClass(parent, L"XBabyHost")) {
+        return false;  // (asked for every message of every dialog surface)
+    }
+    HWND root = GetAncestor(host, GA_ROOT);
+    return root && root != host && IsClass(root, L"#32770");
 }
 
 bool IsWizardFrame(HWND hwnd);  // with the existing-window handling below

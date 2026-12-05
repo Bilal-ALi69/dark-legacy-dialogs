@@ -29,7 +29,7 @@ body:
     id: version
     attributes:
       label: Mod version and Windows build
-      placeholder: "0.17.7 on Windows 11 build 26100"
+      placeholder: "0.17.8 on Windows 11 build 26100"
     validations:
       required: true
   - type: textarea
