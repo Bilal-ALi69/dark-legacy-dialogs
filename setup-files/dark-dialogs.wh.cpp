@@ -4076,11 +4076,33 @@ std::wstring GetTabText(HWND tabs, int index) {
     return buffer;
 }
 
+// Some programs (DxDiag) put the tab control ABOVE its page dialogs in the
+// z-order and rely on the tab not painting its pane. Painting the pane then
+// wipes the page the moment the tab repaints (e.g. when the window loses
+// focus). Keep the visible page dialogs out of our paint.
+void ExcludeSiblingPages(HWND tabs, HDC target) {
+    HWND parent = GetParent(tabs);
+    if (!parent) {
+        return;
+    }
+    for (HWND sibling = GetWindow(tabs, GW_HWNDFIRST); sibling; sibling = GetWindow(sibling, GW_HWNDNEXT)) {
+        if (sibling == tabs || !IsWindowVisible(sibling) || !IsClass(sibling, L"#32770")) {
+            continue;
+        }
+        RECT page;
+        GetWindowRect(sibling, &page);
+        MapWindowPoints(nullptr, tabs, reinterpret_cast<POINT*>(&page), 2);
+        ExcludeClipRect(target, page.left, page.top, page.right, page.bottom);
+    }
+}
+
 void PaintTabs(HWND tabs, HDC target) {
     OffscreenDC buffer(tabs, target);
     if (!buffer.Ok()) {
         return;
     }
+    int savedClip = SaveDC(target);
+    ExcludeSiblingPages(tabs, target);
     HDC hdc = buffer.Dc();
     RECT client = buffer.Rect();
     FillBackdrop(tabs, hdc, client);
@@ -4140,6 +4162,9 @@ void PaintTabs(HWND tabs, HDC target) {
         }
     }
     buffer.Present();  // skips the scroll arrows (a child window) if there are any
+    if (savedClip) {
+        RestoreDC(target, savedClip);
+    }
 }
 
 LRESULT CALLBACK TabSubclassProc(HWND tabs, UINT msg, WPARAM wParam, LPARAM lParam,
