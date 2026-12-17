@@ -3,6 +3,11 @@
 All notable changes to Dark Legacy Dialogs. Versions follow the `@version`
 line in the mod's header.
 
+## [Unreleased]
+
+### Fixed
+- **Check boxes in list views** (Disk Cleanup's "Files to delete", upstream issue #1): checked and unchecked boxes looked identical. Windows 11's dark theme draws a dark tick on a light accent fill and a bordered empty box on a dark fill; the picture classifier read both as "mixed". It now compares against the box's own fill.
+
 ## [0.17.8] — 2026-12-05
 
 ### Fixed

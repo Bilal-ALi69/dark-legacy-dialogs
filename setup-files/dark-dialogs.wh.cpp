@@ -5623,17 +5623,39 @@ CheckPicture ClassifyCheckPicture(const DWORD* onWhite, const DWORD* onBlack, in
     // in a light box (classic). A dash is level: its left and right halves
     // sit at the same height. A check mark's left half sits lower.
     bool filled = ink * 100 > inner * 45;
+    // The fill of a filled box is its most common level. The mark is what
+    // differs from it, lighter or darker: Windows 11's dark theme draws a
+    // DARK tick on a LIGHT accent fill (Disk Cleanup's list), the light theme
+    // a light tick on a dark fill.
+    int fillLevel = 0;
+    if (filled) {
+        int histogram[32] = {};
+        for (int y = y0; y < y1; y++) {
+            for (int x = x0; x < x1; x++) {
+                histogram[PixelLevel(onWhite[y * cx + x]) / 8]++;
+            }
+        }
+        int best = 0;
+        for (int bin = 1; bin < 32; bin++) {
+            if (histogram[bin] > histogram[best]) {
+                best = bin;
+            }
+        }
+        fillLevel = best * 8 + 4;
+    }
     int midX = (x0 + x1) / 2;
+    int markCount = 0;
     long leftY = 0, leftCount = 0, rightY = 0, rightCount = 0;
     for (int y = y0; y < y1; y++) {
         for (int x = x0; x < x1; x++) {
             // The mark is anti-aliased: in a filled box anything clearly
             // lighter than the fill belongs to it.
             int level = PixelLevel(onWhite[y * cx + x]);
-            bool mark = filled ? level >= 120 : level < 200;
+            bool mark = filled ? std::abs(level - fillLevel) >= 40 : level < 200;
             if (!mark) {
                 continue;
             }
+            markCount++;
             if (x < midX) {
                 leftY += y;
                 leftCount++;
@@ -5642,6 +5664,9 @@ CheckPicture ClassifyCheckPicture(const DWORD* onWhite, const DWORD* onBlack, in
                 rightCount++;
             }
         }
+    }
+    if (filled && markCount * 100 < inner * 4) {
+        return CheckPicture::Unchecked;  // a dark box with a light border, nothing inside
     }
     if (leftCount == 0 || rightCount == 0) {
         return filled ? CheckPicture::Mixed : CheckPicture::Checked;
